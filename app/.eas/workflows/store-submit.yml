@@ -1,0 +1,18 @@
+name: Submit to App Review
+
+# Run manually: npx eas-cli@latest workflow:run .eas/workflows/store-submit.yml
+# Uses the App Store Connect API key stored on Expo. Nothing secret lives in git.
+jobs:
+  store:
+    name: Submit to App Review
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Push listing text, categories and age rating
+        run: |
+          [ -f store.config.json ] || cd app
+          npx -y eas-cli@latest metadata:push --non-interactive
+      - name: Screenshots, build, review info, price and availability
+        run: |
+          [ -f store.config.json ] || cd app
+          node scripts/asc-release.mjs --submit

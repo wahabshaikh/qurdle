@@ -9,6 +9,7 @@
       ],
       "EDUCATION"
     ],
+    "copyright": "2026 Wahab Shaikh",
     "advisory": {
       "alcoholTobaccoOrDrugUseOrReferences": "NONE",
       "contests": "NONE",
@@ -50,7 +51,6 @@
           "brain",
           "vocabulary"
         ],
-        "releaseNotes": "First release of Qurdle for iPhone.",
         "promoText": "One three-letter root from the Quran every day. Solve it in six tries, share your grid, then hear the ayah it comes from.",
         "marketingUrl": "https://qurdle.wahabshaikh.com",
         "supportUrl": "https://github.com/wahabshaikh/qurdle/issues",
