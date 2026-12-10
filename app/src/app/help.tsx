@@ -37,7 +37,7 @@ export default function Help() {
 }
 
 const styles = StyleSheet.create({
-  ar: { fontFamily: fonts.arabicBold, fontSize: 18 },
+  ar: { fontFamily: fonts.arabicBold, fontSize: 17, lineHeight: 23 },
   example: { flexDirection: 'row-reverse', gap: 6, justifyContent: 'center', marginVertical: 6 },
   t: { width: 52, height: 52, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   tl: { fontFamily: fonts.arabicBold, fontSize: 28, color: '#fff', lineHeight: 54 },

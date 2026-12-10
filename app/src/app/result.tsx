@@ -89,7 +89,7 @@ export default function Result() {
             <Countdown style={{ ...styles.countdown, color: colors.ink }} />
           </View>
         ) : null}
-        <Button testID="share-btn" title="Share" kind="green" onPress={share} icon={<ShareIcon color="#fff" />} style={{ flex: isToday ? 1 : undefined, alignSelf: isToday ? undefined : 'stretch' }} />
+        <Button testID="share-btn" title="Share" kind="green" onPress={share} icon={<ShareIcon color="#fff" />} style={{ flex: 1 }} />
       </View>
 
       {showReminderAsk ? (
