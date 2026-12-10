@@ -1,0 +1,36 @@
+{
+  "name": "qurdle",
+  "version": "1.0.0",
+  "description": "A daily word puzzle from the Quran: guess the three-letter Arabic root in six tries.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Wahab Shaikh (https://wahabshaikh.com)",
+  "homepage": "https://qurdle.wahabshaikh.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wahabshaikh/qurdle.git"
+  },
+  "bugs": "https://github.com/wahabshaikh/qurdle/issues",
+  "keywords": [
+    "quran",
+    "arabic",
+    "wordle",
+    "word-game",
+    "puzzle",
+    "cloudflare-workers"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "wrangler": "^4.172.1"
+  }
+}

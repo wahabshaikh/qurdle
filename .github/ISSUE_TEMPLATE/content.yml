@@ -1,0 +1,11 @@
+name: Content correction or new root
+description: Report a wrong word, meaning or ayah, or suggest a new daily root
+labels: [content]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Include the puzzle number or root, what's wrong, and a source (corpus.quran.com or quran.com link).
+    validations:
+      required: true

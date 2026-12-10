@@ -1,0 +1,20 @@
+# Qurdle
+
+> Qurdle (https://qurdle.wahabshaikh.com) is a free daily word game from the Quran, in the style of Wordle. Every player gets the same hidden three-letter Arabic root each day and has six tries to guess it. After finishing, players see a Quranic word built from that root and hear the ayah where it appears.
+
+## Key facts
+
+- Puzzle: one three-letter Arabic root per day, the same for everyone. A new puzzle starts at midnight in the player's local time zone. Qurdle #1 was on 9 December 2026.
+- Feedback: green = right letter, right spot; yellow = in the root, wrong spot; grey = not in the root. Arabic reads right to left, so the first letter is on the right.
+- Valid guesses: any of the roughly 1,600 three-letter roots that occur in the Quran (from the Quranic Arabic Corpus). All hamza forms are typed as ء.
+- Help for learners: each key shows its English sound; after three misses a hint reveals the meaning of a word from the root.
+- Hard mode: revealed letters must be reused (greens in place, yellows included). Shared hard-mode scores end with an asterisk, for example "Qurdle #12 3/6*".
+- Sharing: players share a spoiler-free emoji grid (🟩🟨⬜) with their score and streak.
+- Stats: games played, win percentage, current and max streak, and guess distribution, stored locally in the browser. No account, no ads, free.
+- Extras: past puzzles archive, unlimited practice roots, dark theme, high-contrast (colour-blind friendly) mode, installable as a home-screen app.
+- Content sources: Quranic Arabic Corpus (roots), Quran.com (Uthmani text, word audio, Saheeh International translation, recitation by Mishary Alafasy).
+- Creator: Wahab Shaikh (https://wahabshaikh.com). Open source: https://github.com/wahabshaikh/qurdle
+
+## Pages
+
+- [Play Qurdle](https://qurdle.wahabshaikh.com/): the daily puzzle, how to play, and FAQ.

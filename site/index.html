@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Qurdle: the daily Quran word game (Arabic root puzzle like Wordle)</title>
+  <meta name="description" content="Qurdle is a free daily word game from the Quran. Guess the three-letter Arabic root in six tries, keep your streak, share your score, then hear the ayah it comes from. A new puzzle every midnight." />
+  <link rel="canonical" href="https://qurdle.wahabshaikh.com/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="Wahab Shaikh" />
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#17150f" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Qurdle" />
+  <meta property="og:url" content="https://qurdle.wahabshaikh.com/" />
+  <meta property="og:title" content="Qurdle: a daily Quran word puzzle" />
+  <meta property="og:description" content="Guess today's three-letter Arabic root in six tries, then hear the ayah it comes from. Can you keep your streak?" />
+  <meta property="og:image" content="https://qurdle.wahabshaikh.com/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Qurdle: a grid of green and yellow Arabic letter tiles" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Qurdle: a daily Quran word puzzle" />
+  <meta name="twitter:description" content="Guess today's three-letter Arabic root in six tries, then hear the ayah it comes from." />
+  <meta name="twitter:image" content="https://qurdle.wahabshaikh.com/og.png" />
+
+  <script>
+    // Apply the saved theme before first paint so there is no flash.
+    try {
+      var s = JSON.parse(localStorage.getItem('qurdle:settings') || '{}');
+      var dark = s.theme ? s.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (s.contrast) document.documentElement.dataset.contrast = 'high';
+    } catch (e) {}
+  </script>
+
+  <!-- ga:start (Google Analytics 4; set VITE_GA_ID in .env) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '__GA_ID__');
+  </script>
+  <!-- ga:end -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://qurdle.wahabshaikh.com/#website",
+        "url": "https://qurdle.wahabshaikh.com/",
+        "name": "Qurdle",
+        "description": "A free daily word game from the Quran: guess the three-letter Arabic root in six tries.",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://qurdle.wahabshaikh.com/#author" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://qurdle.wahabshaikh.com/#author",
+        "name": "Wahab Shaikh",
+        "url": "https://wahabshaikh.com"
+      },
+      {
+        "@type": ["WebApplication", "VideoGame"],
+        "@id": "https://qurdle.wahabshaikh.com/#game",
+        "name": "Qurdle",
+        "url": "https://qurdle.wahabshaikh.com/",
+        "image": "https://qurdle.wahabshaikh.com/og.png",
+        "description": "Qurdle is a daily puzzle in the style of Wordle. Everyone gets the same three-letter Arabic root from the Quran each day. You have six guesses; green means right letter in the right spot, yellow means right letter in the wrong spot. After the game you hear the ayah where the root appears.",
+        "applicationCategory": "GameApplication",
+        "genre": ["Word game", "Puzzle", "Educational"],
+        "gamePlatform": "Web browser",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "inLanguage": ["en", "ar"],
+        "educationalUse": "Learning Quranic Arabic vocabulary",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@id": "https://qurdle.wahabshaikh.com/#author" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://qurdle.wahabshaikh.com/#faq",
+        "mainEntity": [
+          { "@type": "Question", "name": "What is Qurdle?", "acceptedAnswer": { "@type": "Answer", "text": "Qurdle is a free daily word game based on the Quran. Each day there is one hidden three-letter Arabic root, the same for every player. You have six tries to guess it. When you finish, Qurdle shows a word built from that root and plays the ayah where it appears." } },
+          { "@type": "Question", "name": "How do you play Qurdle?", "acceptedAnswer": { "@type": "Answer", "text": "Type a three-letter Arabic root and press Enter. Tiles turn green when a letter is in the root and in the right spot, yellow when it is in the root but in another spot, and grey when it is not in the root. Every guess must be a real root from the Quran. Arabic reads right to left, so the first letter is on the right." } },
+          { "@type": "Question", "name": "What is an Arabic root?", "acceptedAnswer": { "@type": "Answer", "text": "Most Arabic words grow from a root of three consonants that carries a core meaning. For example the root k-t-b (ك ت ب) gives kitab (book), katib (writer) and maktub (written). The Quran uses about 1,600 different roots." } },
+          { "@type": "Question", "name": "When does the new Qurdle come out?", "acceptedAnswer": { "@type": "Answer", "text": "A new Qurdle puzzle starts every day at midnight in your local time zone. The result screen shows a countdown to the next one." } },
+          { "@type": "Question", "name": "Do I need to know Arabic to play Qurdle?", "acceptedAnswer": { "@type": "Answer", "text": "No. Every key on the Qurdle keyboard shows its English sound, and after three misses you can reveal a hint with the meaning of a word from the root. Many players use Qurdle to learn Quranic Arabic one root a day." } },
+          { "@type": "Question", "name": "What is Qurdle hard mode?", "acceptedAnswer": { "@type": "Answer", "text": "In hard mode, any letter you have already found must be used in your next guesses: green letters must stay in the same spot and yellow letters must be included. Hard mode scores show an asterisk when shared." } },
+          { "@type": "Question", "name": "How do streaks work in Qurdle?", "acceptedAnswer": { "@type": "Answer", "text": "Your streak grows by one each day you solve the daily Qurdle and resets if you miss a day or fail a puzzle. Stats are saved in your browser, with no account needed. Practice and archive rounds do not affect your streak." } },
+          { "@type": "Question", "name": "Is Qurdle free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Qurdle is free to play in any web browser on phone or computer, with no sign-up and no ads." } }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;600;700;800&family=Amiri:wght@400;700&family=Amiri+Quran&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./qurdle.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="bar">
+      <div class="bar-side">
+        <button class="icon-btn" id="help-btn" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></button>
+        <button class="icon-btn" id="archive-btn" aria-label="Past puzzles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+      </div>
+      <h1>Qurdle <span class="num" id="num"></span></h1>
+      <div class="bar-side right">
+        <button class="icon-btn" id="stats-btn" aria-label="Statistics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></button>
+        <button class="icon-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+    </header>
+
+    <p class="mode-note" id="mode-note" hidden></p>
+
+    <main class="play">
+      <div class="board" id="board" dir="rtl" aria-label="Guesses" role="grid"></div>
+      <div class="hint-row">
+        <button class="hint-btn" id="hint-btn" hidden>💡 Show a hint</button>
+        <p class="hint" id="hint" hidden></p>
+      </div>
+      <div class="keyboard" id="keyboard" dir="rtl" aria-label="Arabic keyboard"></div>
+    </main>
+  </div>
+
+  <article class="about" id="about">
+    <h2>What is Qurdle?</h2>
+    <p><strong>Qurdle is a free daily word game from the Quran.</strong> Like Wordle, everyone in the world gets the same puzzle each day. Instead of a five-letter English word, you guess a <strong>three-letter Arabic root</strong> that appears in the Quran, in six tries. When you finish, you see a word built from that root and hear the ayah where it appears, recited by Mishary Alafasy.</p>
+
+    <h2>How to play Qurdle</h2>
+    <ol>
+      <li>Type any three-letter root from the Quran and press <b>Enter</b>. Arabic reads right to left, so the first letter goes on the right.</li>
+      <li>Tiles change colour: <b>green</b> means the letter is in the root and in the right spot, <b>yellow</b> means it is in the root but in another spot, and <b>grey</b> means it is not in the root.</li>
+      <li>Use the clues to solve the root in six guesses or fewer. Stuck after three misses? Reveal a hint with the meaning of a word from the root.</li>
+      <li>Share your coloured grid with friends without spoiling the answer, and come back tomorrow to keep your streak.</li>
+    </ol>
+
+    <h2>Frequently asked questions</h2>
+    <details>
+      <summary>What is an Arabic root?</summary>
+      <p>Most Arabic words grow from a root of three consonants that carries a core meaning. The root <span class="ar">ك ت ب</span> (k-t-b) gives <i>kitāb</i> "book", <i>kātib</i> "writer" and <i>maktūb</i> "written". The Quran uses about 1,600 different roots, and every one of them is a valid Qurdle guess.</p>
+    </details>
+    <details>
+      <summary>When does the new Qurdle come out?</summary>
+      <p>A new puzzle starts every day at midnight in your local time zone. The result screen shows a countdown to the next one.</p>
+    </details>
+    <details>
+      <summary>Do I need to know Arabic to play?</summary>
+      <p>No. Every key shows its English sound, and after three misses you can reveal a hint. Many players use Qurdle to learn Quranic Arabic, one root a day.</p>
+    </details>
+    <details>
+      <summary>What is hard mode?</summary>
+      <p>In hard mode, letters you have already found must be used in your next guesses: green letters stay in place and yellow letters must be included. Hard mode results show an asterisk (*) when you share them. Turn it on in Settings before your first guess.</p>
+    </details>
+    <details>
+      <summary>How do streaks work?</summary>
+      <p>Your streak grows by one each day you solve the daily Qurdle, and resets if you miss a day or fail a puzzle. Stats are saved in your browser with no account. Practice and archive rounds don't change your streak.</p>
+    </details>
+    <details>
+      <summary>Can I play past puzzles?</summary>
+      <p>Yes. Open the calendar icon to replay any earlier Qurdle, or play unlimited practice roots. Neither counts toward your streak.</p>
+    </details>
+    <details>
+      <summary>Where do the words and recitations come from?</summary>
+      <p>Roots come from the Quranic Arabic Corpus morphology. Word-by-word text, the Saheeh International translation and recitations come from Quran.com.</p>
+    </details>
+    <details>
+      <summary>Is Qurdle free?</summary>
+      <p>Yes, Qurdle is completely free in any browser on phone or computer, with no sign-up and no ads. You can also add it to your home screen like an app.</p>
+    </details>
+    <p class="credit">Made by <a href="https://wahabshaikh.com" rel="author">Wahab Shaikh</a>. Part of <a href="https://buildgood.wahabshaikh.com">buildgood</a>.</p>
+  </article>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="help" class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2>How to play</h2>
+    <p>Most Arabic words in the Quran grow from a <b>root</b> of three letters. The root <span class="ar">ك ت ب</span> (k-t-b) gives <i>kitāb</i> "book", <i>kātib</i> "writer" and <i>maktūb</i> "written".</p>
+    <p>Guess today's root in six tries. Arabic reads right to left, so the first letter is on the right.</p>
+    <div class="example" dir="rtl">
+      <span class="t g">ر</span><span class="t y">ح</span><span class="t x">ب</span>
+    </div>
+    <ul class="legend">
+      <li><span class="sw g"></span><span><b>ر</b> is in the root, in the right spot.</span></li>
+      <li><span class="sw y"></span><span><b>ح</b> is in the root, in another spot.</span></li>
+      <li><span class="sw x"></span><span><b>ب</b> is not in the root.</span></li>
+    </ul>
+    <p>Each guess must be a real root from the Quran. Hamza forms (أ إ ؤ ئ) are all typed as <span class="ar">ء</span>. Each key shows its sound to help you if you're still learning the letters.</p>
+    <p>When you finish, you'll hear the ayah where today's root appears. There's a new Qurdle every day at midnight.</p>
+    <button class="primary" data-close>Let's play</button>
+  </dialog>
+
+  <dialog id="result" class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <div id="result-body"></div>
+  </dialog>
+
+  <dialog id="stats" class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <div id="stats-body"></div>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2>Settings</h2>
+    <div class="setting">
+      <div><b>Hard mode</b><span>Any revealed letters must be used in later guesses</span></div>
+      <button class="switch" id="set-hard" role="switch" aria-checked="false" aria-label="Hard mode"></button>
+    </div>
+    <div class="setting">
+      <div><b>Dark theme</b></div>
+      <button class="switch" id="set-dark" role="switch" aria-checked="false" aria-label="Dark theme"></button>
+    </div>
+    <div class="setting">
+      <div><b>High contrast mode</b><span>For improved colour vision</span></div>
+      <button class="switch" id="set-contrast" role="switch" aria-checked="false" aria-label="High contrast mode"></button>
+    </div>
+    <div class="setting">
+      <div><b>Show letter sounds</b><span>English sound on each key</span></div>
+      <button class="switch" id="set-translit" role="switch" aria-checked="true" aria-label="Show letter sounds"></button>
+    </div>
+    <p class="fine">Qurdle #<span id="set-num"></span> · <a href="https://wahabshaikh.com">Feedback</a></p>
+  </dialog>
+
+  <dialog id="archive" class="sheet">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h2>Past puzzles</h2>
+    <p>Replay any earlier Qurdle. Archive rounds don't change your streak.</p>
+    <div class="archive-grid" id="archive-grid"></div>
+    <a class="secondary" href="/?practice" style="text-align:center;text-decoration:none">Play a random practice root</a>
+  </dialog>
+
+  <script type="module" src="./qurdle.js"></script>
+</body>
+</html>

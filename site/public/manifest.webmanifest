@@ -1,0 +1,16 @@
+{
+  "name": "Qurdle: daily Quran word puzzle",
+  "short_name": "Qurdle",
+  "description": "Guess the three-letter Arabic root from the Quran in six tries. A new puzzle every day.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
+  "categories": ["games", "education", "books"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
