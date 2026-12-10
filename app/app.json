@@ -102,6 +102,15 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "owner": "wahabshaikh",
+    "extra": {
+      "eas": {
+        "projectId": "4f2e5362-b5cb-48d6-9dc9-2c7146b4da87"
+      }
+    },
+    "updates": {
+      "enabled": false
     }
   }
 }
