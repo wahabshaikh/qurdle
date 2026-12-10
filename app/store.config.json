@@ -1,0 +1,64 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "categories": [
+      [
+        "GAMES",
+        "GAMES_WORD",
+        "GAMES_PUZZLE"
+      ],
+      "EDUCATION"
+    ],
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "kidsAgeBand": null,
+      "ageRatingOverride": "NONE",
+      "koreaAgeRatingOverride": "NONE"
+    },
+    "info": {
+      "en-US": {
+        "title": "Qurdle: Quran Word Puzzle",
+        "subtitle": "Guess the Arabic root daily",
+        "description": "Qurdle is a free daily word puzzle from the Quran. Everyone gets the same puzzle each day: guess the hidden three-letter Arabic root in six tries.\n\nMost Arabic words grow from a root of three letters. The root ك ت ب (k-t-b) gives kitāb \"book\", kātib \"writer\" and maktūb \"written\". Every one of the roughly 1,600 roots in the Quran is a valid guess.\n\nHOW TO PLAY\n• Type any root from the Quran. Arabic reads right to left, so the first letter goes on the right.\n• Green means the right letter in the right spot, yellow means it's in the root but somewhere else, grey means it's not in the root.\n• Solve it in six guesses or fewer. Stuck after three? Reveal a hint.\n\nLEARN SOMETHING EVERY DAY\nWhen you finish, see a word built from today's root and hear the ayah where it appears, recited by Mishary Alafasy with the Saheeh International translation.\n\nMADE FOR LEARNERS\n• Every key shows its English sound, so you can play while you're still learning the letters\n• Hard mode for experts\n• Replay past puzzles or play unlimited practice roots\n\nBUILT FOR IPHONE\n• Works offline, with every daily ayah built in\n• Haptic feedback as tiles flip\n• An optional daily reminder at the time you choose, skipped on days you've already played\n• Dark mode and a high contrast mode for colour vision deficiency\n• Share your spoiler-free emoji grid with friends and family\n\nNo ads, no account and no tracking. Your stats stay on your phone.\n\nRoots from the Quranic Arabic Corpus. Quran text, translation and recitation from Quran.com.",
+        "keywords": [
+          "quran",
+          "arabic",
+          "islam",
+          "muslim",
+          "word",
+          "words",
+          "root",
+          "daily",
+          "puzzle",
+          "learn",
+          "ayah",
+          "quranic",
+          "game",
+          "brain",
+          "vocabulary"
+        ],
+        "releaseNotes": "First release of Qurdle for iPhone.",
+        "promoText": "One three-letter root from the Quran every day. Solve it in six tries, share your grid, then hear the ayah it comes from.",
+        "marketingUrl": "https://qurdle.wahabshaikh.com",
+        "supportUrl": "https://github.com/wahabshaikh/qurdle/issues",
+        "privacyPolicyUrl": "https://qurdle.wahabshaikh.com/privacy"
+      }
+    },
+    "release": {
+      "automaticRelease": true
+    }
+  }
+}
