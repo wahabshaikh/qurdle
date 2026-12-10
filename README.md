@@ -22,7 +22,7 @@
 | Piece | What it does |
 | --- | --- |
 | `site/index.html` | The page, SEO/Open Graph tags, JSON-LD (WebApplication + FAQPage) and the FAQ content |
-| `site/qurdle.js` | Game logic: daily puzzle selection, scoring, hard mode, stats, sharing, archive, settings, GA4 events |
+| `site/qurdle.js` | Game logic: daily puzzle selection, scoring, hard mode, stats, sharing, archive, settings, analytics goals |
 | `site/data.js` | `VALID` (every 3-letter root in the Quran) and `ANSWERS` (hand-picked daily roots with a sample word and ayah) |
 | `site/quran.js` | Tiny client for verse text, word audio and recitation |
 | `src/worker.js` | Cloudflare Worker: serves the static build and a cached proxy at `/api/quran/*` to the Quran.com API |
@@ -43,13 +43,7 @@ npx wrangler dev      # serves dist/ and the /api proxy at http://localhost:8787
 
 ### Analytics
 
-Set the GA4 measurement ID in `.env`:
-
-```sh
-VITE_GA_ID=G-XXXXXXXXXX
-```
-
-When it is empty the analytics tag is left out of the build. Custom events: `level_start`, `level_end`, `share`, `hint_used`, `play_audio`, `invalid_guess`, `view_archive`, `view_help`, `setting_change`, `tutorial_begin`.
+Qurdle uses [DataFast](https://datafa.st) through the `wahabshaikh.com` website, which [tracks every subdomain](https://datafa.st/docs/subdomain-tracking) with one script (`data-domain="wahabshaikh.com"`). Custom goals sent with `window.datafast()`: `level_start`, `level_end`, `share`, `hint_used`, `play_audio`, `invalid_guess`, `view_archive`, `view_help`, `setting_change`, `tutorial_begin`. Forks should remove or replace the script tag in `site/index.html`.
 
 ## Deployment
 
