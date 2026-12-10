@@ -3,14 +3,13 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, 'site');
 
-// Inserts the GA4 measurement ID from VITE_GA_ID, or drops the tag when it isn't set.
-function analytics(id) {
+// Inserts the Google Tag Manager container ID from VITE_GTM_ID, or drops the tags when it isn't set.
+function tagManager(id) {
   return {
-    name: 'qurdle-analytics',
+    name: 'qurdle-gtm',
     transformIndexHtml(html) {
-      const block = /<!-- ga:start[\s\S]*?<!-- ga:end -->/;
-      if (!/^G-[A-Z0-9]+$/.test(id || '')) return html.replace(block, '');
-      return html.replaceAll('__GA_ID__', id).replace(/<!-- ga:(start|end)[^>]*-->\n?/g, '');
+      if (!/^GTM-[A-Z0-9]+$/.test(id || '')) return html.replace(/<!-- gtm:start[\s\S]*?<!-- gtm:end -->\n?/g, '');
+      return html.replaceAll('__GTM_ID__', id).replace(/<!-- gtm:(start|end)[^>]*-->\n?/g, '');
     },
   };
 }
@@ -21,7 +20,7 @@ export default defineConfig(({ mode }) => {
     root,
     publicDir: resolve(root, 'public'),
     envDir: import.meta.dirname,
-    plugins: [analytics(env.VITE_GA_ID)],
+    plugins: [tagManager(env.VITE_GTM_ID)],
     build: {
       outDir: resolve(import.meta.dirname, 'dist'),
       emptyOutDir: true,
