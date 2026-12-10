@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const eas = JSON.parse(readFileSync(join(ROOT, 'eas.json'), 'utf8'));
 const appJson = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')).expo;
+const STORE = JSON.parse(readFileSync(join(ROOT, 'store.config.json'), 'utf8')).apple;
 const APP_ID = eas.submit.production.ios.ascAppId;
 const OWNER = appJson.owner;
 const VERSION = appJson.version;
@@ -107,6 +108,7 @@ async function findVersion() {
   const v = r.data.find((x) => x.attributes.versionString === VERSION) ?? r.data[0];
   if (!v) throw new Error('No App Store version exists');
   log(`Version ${v.attributes.versionString}: ${v.attributes.appStoreState}`);
+  for (const x of r.data) if (x !== v) log(`(also version ${x.attributes.versionString}: ${x.attributes.appStoreState})`);
   return v;
 }
 
@@ -181,12 +183,16 @@ async function reviewDetails(version) {
   let detail = null;
   try { detail = (await asc('GET', `/appStoreVersions/${version.id}/appStoreReviewDetail`)).data; } catch (e) { if (e.status !== 404) throw e; }
   if (detail) {
-    // Keep a phone number someone already entered.
+    // Keep whatever contact details are already there; only fill gaps.
+    for (const k of Object.keys(attributes)) if (k.startsWith('contact') && detail.attributes[k]) delete attributes[k];
     await asc('PATCH', `/appStoreReviewDetails/${detail.id}`, { data: { type: 'appStoreReviewDetails', id: detail.id, attributes } });
-  } else {
+  } else if (process.env.REVIEW_PHONE) {
+    attributes.contactPhone = process.env.REVIEW_PHONE;
     detail = (await asc('POST', '/appStoreReviewDetails', {
       data: { type: 'appStoreReviewDetails', attributes, relationships: { appStoreVersion: ref('appStoreVersions', version.id) } },
     })).data;
+  } else {
+    throw new Error('Review contact phone number is missing (enter name, email and phone under App Review Information)');
   }
   const now = (await asc('GET', `/appStoreReviewDetails/${detail.id}`)).data.attributes;
   log(`review contact: name ${now.contactFirstName ? 'set' : 'MISSING'}, email ${now.contactEmail ? 'set' : 'MISSING'}, phone ${now.contactPhone ? 'set' : 'MISSING'}`);
@@ -263,9 +269,46 @@ async function submit(version) {
   log('SUBMITTED for App Review');
 }
 
+async function versionInfo(version) {
+  // eas metadata fails on this for a brand-new app, so set it here.
+  const attributes = { copyright: STORE.copyright, releaseType: 'AFTER_APPROVAL' };
+  if (version.attributes.versionString !== VERSION) attributes.versionString = VERSION;
+  await asc('PATCH', `/appStoreVersions/${version.id}`, { data: { type: 'appStoreVersions', id: version.id, attributes } });
+  log(`version ${VERSION}, copyright and automatic release set`);
+}
+
+async function ageRating() {
+  // Apple keeps adding questions, so answer every unanswered one "none"/"no".
+  const infos = await asc('GET', `/apps/${APP_ID}/appInfos`);
+  const info = infos.data.find((i) => i.attributes.state !== 'READY_FOR_DISTRIBUTION') ?? infos.data[0];
+  const decl = (await asc('GET', `/appInfos/${info.id}/ageRatingDeclaration`)).data;
+  const advisory = STORE.advisory;
+  const attributes = {};
+  for (const [k, v] of Object.entries(decl.attributes)) {
+    if (k in advisory && advisory[k] !== null) attributes[k] = advisory[k];
+    else if (v === null && !/override|kidsAgeBand|url/i.test(k)) attributes[k] = /Themes|References|Humor|Nudity|Violence|Information|Simulated|Contests|Weapons|Topics/.test(k) ? 'NONE' : false;
+  }
+  for (let i = 0; i < 6; i++) {
+    try {
+      await asc('PATCH', `/ageRatingDeclarations/${decl.id}`, { data: { type: 'ageRatingDeclarations', id: decl.id, attributes } });
+      log(`age rating answered (${Object.keys(attributes).length} questions)`);
+      return;
+    } catch (e) {
+      // Flip the type of any attribute Apple says is invalid, then retry.
+      const bad = [...e.message.matchAll(/'([a-zA-Z]+)'/g)].map((m) => m[1]).filter((k) => k in attributes);
+      if (!bad.length) throw e;
+      for (const k of bad) attributes[k] = attributes[k] === 'NONE' ? false : 'NONE';
+      log(`retrying age rating with ${bad.join(', ')} changed`);
+    }
+  }
+  throw new Error('age rating not accepted');
+}
+
 // ---------- Run ----------
 KEY = await getAscKey();
 const version = await findVersion();
+await step('Version info', () => versionInfo(version));
+await step('Age rating', ageRating);
 await step('Screenshots', () => screenshots(version));
 await step('Build', () => attachBuild(version));
 await step('Review information', () => reviewDetails(version));
