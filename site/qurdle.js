@@ -20,8 +20,10 @@ const NORMALISE = { 'أ': 'ء', 'إ': 'ء', 'آ': 'ء', 'ؤ': 'ء', 'ئ': 'ء', 
 const ORD = ['first', 'second', 'third'];
 
 // ---------- analytics ----------
-// DataFast custom goals: lowercase names, string values, max 10 params.
+// Sends each event to GA4 (when configured) and as a DataFast custom goal
+// (DataFast wants lowercase names and string values, max 10 params).
 function track(name, params = {}) {
+  try { window.gtag?.('event', name, params); } catch {}
   const clean = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)]));
   try { window.datafast?.(name, clean); } catch {}
 }
