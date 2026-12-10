@@ -1,0 +1,36 @@
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
+import { useApp } from '../lib/store';
+import { fonts } from '../lib/theme';
+
+export type ToastHandle = { show: (msg: string, ms?: number) => void };
+
+export const Toast = forwardRef<ToastHandle>(function Toast(_, ref) {
+  const { colors } = useApp();
+  const [msg, setMsg] = useState('');
+  const opacity = useRef(new Animated.Value(0)).current;
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useImperativeHandle(ref, () => ({
+    show(m, ms = 1600) {
+      setMsg(m);
+      AccessibilityInfo.announceForAccessibility(m);
+      clearTimeout(timer.current);
+      Animated.timing(opacity, { toValue: 1, duration: 120, useNativeDriver: true }).start();
+      timer.current = setTimeout(() => {
+        Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }).start();
+      }, ms);
+    },
+  }));
+
+  return (
+    <Animated.View pointerEvents="none" style={[styles.wrap, { opacity }]}>
+      <Text testID="toast" style={[styles.text, { backgroundColor: colors.ink, color: colors.bg }]}>{msg}</Text>
+    </Animated.View>
+  );
+});
+
+const styles = StyleSheet.create({
+  wrap: { position: 'absolute', top: 70, left: 0, right: 0, alignItems: 'center', zIndex: 10 },
+  text: { fontFamily: fonts.bold, fontSize: 15, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8, overflow: 'hidden' },
+});

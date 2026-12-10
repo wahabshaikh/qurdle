@@ -21,3 +21,20 @@ jobs:
       - run: npm run build
       - name: Check answers are valid roots
         run: node --input-type=module -e "import('./site/data.js').then(({VALID,ANSWERS})=>{const bad=ANSWERS.filter(a=>!VALID.has(a.r));if(bad.length){console.error('Invalid answers',bad);process.exit(1)}console.log(ANSWERS.length+' answers OK')})"
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx expo-doctor
