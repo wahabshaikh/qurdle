@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text } from 'react-native';
 import { useApp } from '../lib/store';
 import { fonts } from '../lib/theme';
@@ -22,13 +22,14 @@ export function Tile({ letter, mark, size, revealDelay, bounceDelay }: Props) {
   const pop = useRef(new Animated.Value(1)).current;
   const bounce = useRef(new Animated.Value(0)).current;
   const shown = useRef(!!mark && revealDelay === undefined);
+  const [flipped, setFlipped] = useState(shown.current);
 
   // Pop when a letter is typed.
   const prevLetter = useRef(letter);
   useEffect(() => {
     if (letter && !prevLetter.current && !mark) {
-      pop.setValue(1.12);
-      Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 40, bounciness: 8 }).start();
+      pop.setValue(1.14);
+      Animated.spring(pop, { toValue: 1, useNativeDriver: true, speed: 28, bounciness: 10 }).start();
     }
     prevLetter.current = letter;
   }, [letter, mark, pop]);
@@ -39,15 +40,17 @@ export function Tile({ letter, mark, size, revealDelay, bounceDelay }: Props) {
       flip.setValue(0);
       Animated.sequence([
         Animated.delay(revealDelay),
-        Animated.timing(flip, { toValue: 0.5, duration: 220, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+        Animated.timing(flip, { toValue: 0.5, duration: 240, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
       ]).start(() => {
         shown.current = true;
+        setFlipped(true);
         haptic.tile();
-        Animated.timing(flip, { toValue: 1, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+        Animated.timing(flip, { toValue: 1, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
       });
     }
     if (!mark) {
       shown.current = false;
+      setFlipped(false);
       flip.setValue(0);
     }
   }, [mark, revealDelay, flip]);
@@ -56,10 +59,12 @@ export function Tile({ letter, mark, size, revealDelay, bounceDelay }: Props) {
     if (bounceDelay === undefined) return;
     Animated.sequence([
       Animated.delay(bounceDelay),
-      Animated.timing(bounce, { toValue: -18, duration: 140, useNativeDriver: true }),
-      Animated.spring(bounce, { toValue: 0, useNativeDriver: true, speed: 18, bounciness: 14 }),
+      Animated.timing(bounce, { toValue: -size * 0.32, duration: 150, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(bounce, { toValue: 0, duration: 150, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      Animated.timing(bounce, { toValue: -size * 0.1, duration: 100, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(bounce, { toValue: 0, duration: 100, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]).start();
-  }, [bounceDelay, bounce]);
+  }, [bounceDelay, bounce, size]);
 
   const rotateX = flip.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['0deg', '90deg', '0deg'] });
   // Colour switches at the halfway point of the flip.
@@ -77,9 +82,10 @@ export function Tile({ letter, mark, size, revealDelay, bounceDelay }: Props) {
         {
           width: size,
           height: size,
-          borderColor: mark && shown.current ? markColor : letter ? colors.tileFilled : colors.tileLine,
-          backgroundColor: colors.bg,
-          transform: [{ translateY: bounce }, { scale: pop }, { perspective: 600 }, { rotateX }],
+          borderRadius: Math.round(size * 0.14),
+          borderColor: mark && flipped ? markColor : letter ? colors.tileFilled : colors.tileLine,
+          backgroundColor: letter && !flipped ? colors.surface : colors.bg,
+          transform: [{ perspective: 800 }, { translateY: bounce }, { scale: pop }, { rotateX }],
         },
       ]}
     >
@@ -107,7 +113,7 @@ export function Tile({ letter, mark, size, revealDelay, bounceDelay }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tile: { borderWidth: 2, borderRadius: 8, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  tile: { borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
   letter: { fontFamily: fonts.arabicBold, textAlign: 'center', includeFontPadding: false },
 });

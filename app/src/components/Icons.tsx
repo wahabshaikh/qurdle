@@ -36,3 +36,25 @@ export const PlayIcon = ({ color, size = 18 }: P) => (
 export const PauseIcon = ({ color, size = 18 }: P) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}><Path d="M7 5h4v14H7zM13 5h4v14h-4z" /></Svg>
 );
+export const BulbIcon = ({ color, size = 18 }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z" />
+  </Svg>
+);
+export const ChevronIcon = ({ color, size = 18 }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M9 6l6 6-6 6" />
+  </Svg>
+);
+export const BackspaceIcon = ({ color, size = 24 }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M20 5H9l-6 7 6 7h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z" />
+    <Path d="M16.5 9.5l-5 5M11.5 9.5l5 5" />
+  </Svg>
+);
+export const EnterIcon = ({ color, size = 22 }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M20 5v7a3 3 0 0 1-3 3H5" />
+    <Path d="M9 11l-4 4 4 4" />
+  </Svg>
+);

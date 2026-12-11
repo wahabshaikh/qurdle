@@ -1,38 +1,72 @@
-import { memo } from 'react';
+import { memo, useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { KEYS, type Mark } from '../lib/game';
 import { useApp } from '../lib/store';
-import { fonts } from '../lib/theme';
+import { fonts, radius } from '../lib/theme';
+import { BackspaceIcon, EnterIcon } from './Icons';
 
-type Props = { states: Record<string, Mark>; onKey: (k: string) => void; width: number; keyHeight: number };
+type Props = { states: Record<string, Mark>; onKey: (k: string) => void; width: number; keyHeight: number; ready: boolean };
 
 const ROWS = [KEYS.slice(0, 10), KEYS.slice(10, 20), KEYS.slice(20)];
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const SPRING = { damping: 16, stiffness: 520, mass: 0.5 };
 
-export const Keyboard = memo(function Keyboard({ states, onKey, width, keyHeight }: Props) {
+type KeyProps = {
+  bg: string; width: number; height: number; onPress: () => void; onLongPress?: () => void;
+  testID: string; label: string; children: ReactNode;
+};
+
+/** One key: shrinks under the finger and fades to its new colour after a guess. */
+function Key({ bg, width, height, onPress, onLongPress, testID, label, children }: KeyProps) {
+  const scale = useSharedValue(1);
+  const color = useSharedValue(bg);
+  useEffect(() => {
+    color.set(withTiming(bg, { duration: 260 }));
+  }, [bg, color]);
+  const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }], backgroundColor: color.get() }));
+  return (
+    <AnimatedPressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPressIn={() => { scale.set(withSpring(0.9, SPRING)); }}
+      onPressOut={() => { scale.set(withSpring(1, SPRING)); }}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={[styles.key, { width, height }, anim]}
+    >
+      {children}
+    </AnimatedPressable>
+  );
+}
+
+export const Keyboard = memo(function Keyboard({ states, onKey, width, keyHeight, ready }: Props) {
   const { colors, settings } = useApp();
   const gap = 5;
   const keyW = Math.floor((width - gap * 9) / 10);
   const wideW = Math.floor((width - gap * 9 - keyW * 8) / 2);
+  const letterSize = Math.min(23, keyW * 0.7);
 
   const letter = ([l, t]: readonly [string, string]) => {
     const st = states[l];
-    const bg = st ? colors[st] : colors.key;
-    const fg = st ? colors.onMark : colors.ink;
+    const bg = st === 'x' ? colors.keyX : st ? colors[st] : colors.key;
+    const fg = st === 'x' ? colors.inkSoft : st ? colors.onMark : colors.ink;
     return (
-      <Pressable
+      <Key
         key={l}
         testID={`key-${t}`}
-        accessibilityRole="button"
-        accessibilityLabel={`${l}, ${t}${st === 'g' ? ', correct' : st === 'y' ? ', in the root' : st === 'x' ? ', not in the root' : ''}`}
+        label={`${l}, ${t}${st === 'g' ? ', correct' : st === 'y' ? ', in the root' : st === 'x' ? ', not in the root' : ''}`}
         onPress={() => onKey(l)}
-        style={({ pressed }) => [styles.key, { width: keyW, height: keyHeight, backgroundColor: st === 'x' ? colors.keyX : bg, opacity: pressed ? 0.7 : 1 }]}
+        bg={bg}
+        width={keyW}
+        height={keyHeight}
       >
-        <Text style={[styles.l, { color: st === 'x' ? colors.inkSoft : fg, fontSize: Math.min(22, keyW * 0.68), marginTop: settings.translit ? -14 : 0 }]}>{l}</Text>
+        <Text style={[styles.l, { color: fg, fontSize: letterSize, marginTop: settings.translit ? -12 : 0 }]}>{l}</Text>
         {settings.translit ? (
-          <Text style={[styles.t, { color: st ? (st === 'x' ? colors.inkSoft : fg) : colors.keyT }]}>{t}</Text>
+          <Text style={[styles.t, { color: st ? fg : colors.keyT, opacity: st === 'x' ? 0.7 : 1 }]}>{t}</Text>
         ) : null}
-      </Pressable>
+      </Key>
     );
   };
 
@@ -41,31 +75,19 @@ export const Keyboard = memo(function Keyboard({ states, onKey, width, keyHeight
       {ROWS.map((row, i) => (
         <View key={i} style={[styles.row, { gap }]}>
           {i === 2 ? (
-            <Pressable
-              testID="key-enter"
-              accessibilityRole="button"
-              accessibilityLabel="Enter"
-              onPress={() => onKey('enter')}
-              style={({ pressed }) => [styles.key, { width: wideW, height: keyHeight, backgroundColor: colors.key, opacity: pressed ? 0.7 : 1 }]}
-            >
-              <Text style={[styles.wide, { color: colors.ink }]}>Enter</Text>
-            </Pressable>
+            <Key testID="key-enter" label="Enter" onPress={() => onKey('enter')} bg={ready ? colors.ink : colors.key} width={wideW} height={keyHeight}>
+              {wideW >= 52 ? (
+                <Text style={[styles.wide, { color: ready ? colors.bg : colors.ink }]}>Enter</Text>
+              ) : (
+                <EnterIcon color={ready ? colors.bg : colors.ink} size={22} />
+              )}
+            </Key>
           ) : null}
           {row.map(letter)}
           {i === 2 ? (
-            <Pressable
-              testID="key-back"
-              accessibilityRole="button"
-              accessibilityLabel="Delete"
-              onPress={() => onKey('back')}
-              onLongPress={() => onKey('clear')}
-              style={({ pressed }) => [styles.key, { width: wideW, height: keyHeight, backgroundColor: colors.key, opacity: pressed ? 0.7 : 1 }]}
-            >
-              <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinejoin="round">
-                <Path d="M21 12l-6-7H3v14h12z" />
-                <Path d="M14 9l-5 6M9 9l5 6" />
-              </Svg>
-            </Pressable>
+            <Key testID="key-back" label="Delete" onPress={() => onKey('back')} onLongPress={() => onKey('clear')} bg={colors.key} width={wideW} height={keyHeight}>
+              <BackspaceIcon color={colors.ink} size={24} />
+            </Key>
           ) : null}
         </View>
       ))}
@@ -76,8 +98,8 @@ export const Keyboard = memo(function Keyboard({ states, onKey, width, keyHeight
 const styles = StyleSheet.create({
   // Right to left, like an Arabic keyboard: ء sits top right.
   row: { flexDirection: 'row-reverse', justifyContent: 'center' },
-  key: { borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  key: { borderRadius: radius.key, alignItems: 'center', justifyContent: 'center' },
   l: { fontFamily: fonts.arabicBold, lineHeight: 34, includeFontPadding: false },
-  t: { fontFamily: fonts.medium, fontSize: 10, position: 'absolute', bottom: 3 },
-  wide: { fontFamily: fonts.semibold, fontSize: 13 },
+  t: { fontFamily: fonts.semibold, fontSize: 10, position: 'absolute', bottom: 4, letterSpacing: 0.2 },
+  wide: { fontFamily: fonts.bold, fontSize: 14, letterSpacing: 0.2 },
 });

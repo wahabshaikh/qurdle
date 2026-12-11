@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { PressableScale } from '../components/Motion';
 import { router } from 'expo-router';
 import { Sheet, H2, P, Button } from '../components/ui';
 import { useApp } from '../lib/store';
@@ -17,18 +18,19 @@ export default function Archive() {
     const fg = res ? '#fff' : colors.ink;
     const date = dateForPuzzle(n).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     cells.push(
-      <Pressable
+      <PressableScale
         key={n}
         testID={`arc-${n}`}
         accessibilityRole="button"
         accessibilityLabel={`Qurdle ${n}, ${date}, ${label}`}
         onPress={() => go(n === today ? '/' : `/?n=${n}`)}
-        style={({ pressed }) => [styles.cell, { backgroundColor: bg, borderColor: colors.tileLine, opacity: pressed ? 0.75 : 1 }]}
+        pressedScale={0.93}
+        style={[styles.cell, { backgroundColor: bg, borderColor: res ? bg : n === today ? colors.ink : colors.tileLine }]}
       >
         <Text style={[styles.n, { color: fg }]}>#{n}</Text>
         <Text style={[styles.l, { color: fg }]}>{label}</Text>
         <Text style={[styles.d, { color: res ? 'rgba(255,255,255,0.85)' : colors.inkSoft }]}>{date}</Text>
-      </Pressable>,
+      </PressableScale>,
     );
   }
   return (
@@ -43,8 +45,8 @@ export default function Archive() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 6 },
-  cell: { width: '23%', flexGrow: 1, maxWidth: '24%', aspectRatio: 0.95, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  n: { fontFamily: fonts.bold, fontSize: 16 },
+  cell: { width: '23%', flexGrow: 1, maxWidth: '24%', aspectRatio: 0.92, borderRadius: 16, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  n: { fontFamily: fonts.display, fontSize: 19, letterSpacing: -0.3 },
   l: { fontFamily: fonts.semibold, fontSize: 12 },
   d: { fontFamily: fonts.body, fontSize: 10, marginTop: 2 },
 });

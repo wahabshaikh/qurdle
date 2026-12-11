@@ -6,11 +6,13 @@ import * as StoreReview from 'expo-store-review';
 import { Board, FLIP_STAGGER, type BoardHandle } from '../components/Board';
 import { Keyboard } from '../components/Keyboard';
 import { Toast, type ToastHandle } from '../components/Toast';
-import { CalendarIcon, GearIcon, HelpIcon, StatsIcon } from '../components/Icons';
+import { BulbIcon, CalendarIcon, GearIcon, HelpIcon, StatsIcon } from '../components/Icons';
+import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import { PressableScale } from '../components/Motion';
 import { answerOf, useApp, type Round } from '../lib/store';
 import { hardModeError, isValidRoot, keyStates, LEN, LETTERS, NORMALISE, ROWS, score, WIN_WORDS, type Mode } from '../lib/game';
 import { haptic } from '../lib/haptics';
-import { fonts } from '../lib/theme';
+import { elevation, fonts } from '../lib/theme';
 
 export default function GameScreen() {
   const params = useLocalSearchParams<{ n?: string; practice?: string }>();
@@ -146,35 +148,38 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
   };
 
   // Layout: fit six rows and the keyboard on every iPhone, from SE to Pro Max.
-  const contentW = Math.min(width, 520) - 16;
-  const keyH = settings.translit ? 56 : 50;
+  const contentW = Math.min(width, 520) - 14;
+  const keyH = settings.translit ? (height < 700 ? 52 : 58) : (height < 700 ? 46 : 52);
   const keyboardH = keyH * 3 + 14;
   const headerH = 54;
-  const hintH = 44;
+  const hintH = 52;
   const avail = height - insets.top - insets.bottom - headerH - keyboardH - hintH - (mode === 'daily' ? 0 : 34) - 36;
   const tile = Math.floor(Math.max(36, Math.min(70, (avail - 5 * 6) / 6, (contentW - 40) / 3.6)));
 
   const states = useMemo(() => keyStates(keysShown, target), [keysShown, target]);
   const label = mode === 'practice' ? 'practice' : `#${round.n}`;
   const icon = (testID: string, a11y: string, el: React.ReactNode, onPress: () => void) => (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={a11y} hitSlop={6} onPress={() => { haptic.tap(); onPress(); }} style={styles.icon}>
+    <PressableScale testID={testID} accessibilityRole="button" accessibilityLabel={a11y} hitSlop={4} pressedScale={0.86} onPress={() => { haptic.tap(); onPress(); }} style={styles.icon}>
       {el}
-    </Pressable>
+    </PressableScale>
   );
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={[styles.bar, { borderBottomColor: colors.tileLine, height: headerH }]}>
         <View style={styles.side}>
-          {icon('help-btn', 'How to play', <HelpIcon color={colors.ink} />, () => router.push('/help'))}
-          {icon('archive-btn', 'Past puzzles', <CalendarIcon color={colors.ink} />, () => router.push('/archive'))}
+          {icon('help-btn', 'How to play', <HelpIcon color={colors.ink} size={24} />, () => router.push('/help'))}
+          {icon('archive-btn', 'Past puzzles', <CalendarIcon color={colors.ink} size={24} />, () => router.push('/archive'))}
         </View>
-        <Text style={[styles.title, { color: colors.ink }]} accessibilityRole="header">
-          Qurdle <Text style={[styles.num, { color: colors.inkSoft }]}>{label}</Text>
-        </Text>
+        <View style={styles.titleWrap} accessible accessibilityRole="header" accessibilityLabel={`Qurdle ${label}`}>
+          <Text style={[styles.title, { color: colors.ink, fontSize: width < 380 ? 24 : 27 }]}>Qurdle</Text>
+          <View style={[styles.numPill, { backgroundColor: colors.chip }]}>
+            <Text style={[styles.num, { color: colors.inkSoft }]}>{label}</Text>
+          </View>
+        </View>
         <View style={[styles.side, { justifyContent: 'flex-end' }]}>
-          {icon('stats-btn', 'Statistics', <StatsIcon color={colors.ink} />, () => router.push('/stats'))}
-          {icon('settings-btn', 'Settings', <GearIcon color={colors.ink} />, () => router.push('/settings'))}
+          {icon('stats-btn', 'Statistics', <StatsIcon color={colors.ink} size={24} />, () => router.push('/stats'))}
+          {icon('settings-btn', 'Settings', <GearIcon color={colors.ink} size={24} />, () => router.push('/settings'))}
         </View>
       </View>
 
@@ -193,29 +198,37 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
 
       <View style={[styles.hintRow, { height: hintH }]}>
         {round.done ? null : round.hint ? (
-          <Text testID="hint" style={[styles.hint, { color: colors.inkSoft }]}>
-            Hint: a word from this root means <Text style={{ fontFamily: fonts.bold, color: colors.ink }}>“{answer.en}”</Text>
-          </Text>
+          <Animated.View key="hint" entering={FadeInDown.duration(320)} style={[styles.hintCard, { backgroundColor: colors.chip }]}>
+            <BulbIcon color={colors.gold} size={16} />
+            <Text testID="hint" style={[styles.hint, { color: colors.inkSoft }]} numberOfLines={2}>
+              A word from this root means <Text style={{ fontFamily: fonts.bold, color: colors.ink }}>“{answer.en}”</Text>
+            </Text>
+          </Animated.View>
         ) : round.guesses.length >= 3 ? (
-          <Pressable testID="hint-btn" onPress={showHint} style={[styles.hintBtn, { borderColor: colors.tileLine }]} accessibilityRole="button">
-            <Text style={[styles.hintBtnText, { color: colors.ink }]}>💡 Show a hint</Text>
-          </Pressable>
+          <Animated.View key="hint-btn" entering={FadeIn.duration(300)} exiting={FadeOut.duration(150)}>
+            <PressableScale testID="hint-btn" onPress={showHint} style={[styles.hintBtn, { borderColor: colors.tileLine, backgroundColor: colors.surface }]} accessibilityRole="button">
+              <BulbIcon color={colors.ink} size={17} />
+              <Text style={[styles.hintBtnText, { color: colors.ink }]}>Show a hint</Text>
+            </PressableScale>
+          </Animated.View>
         ) : null}
       </View>
 
       <View style={{ alignItems: 'center' }}>
-        <Keyboard states={states} onKey={press} width={contentW} keyHeight={keyH} />
+        <Keyboard states={states} onKey={press} width={contentW} keyHeight={keyH} ready={current.length === LEN && !round.done} />
       </View>
       {round.done ? (
-        <Pressable
-          testID="see-result"
-          onPress={() => router.push({ pathname: '/result', params: { id: round.id } })}
-          style={[styles.resultPill, { backgroundColor: colors.g, bottom: insets.bottom + keyboardH + 20 }]}
-        >
-          <Text style={styles.resultPillText}>{mode === 'daily' && today === round.n ? "See today's result" : 'See result'}</Text>
-        </Pressable>
+        <Animated.View entering={FadeInDown.delay(400).duration(360)} style={[styles.resultPillWrap, { bottom: Math.max(insets.bottom, 10) + keyboardH + 16 }]}>
+          <PressableScale
+            testID="see-result"
+            onPress={() => { haptic.tap(); router.push({ pathname: '/result', params: { id: round.id } }); }}
+            style={[styles.resultPill, { backgroundColor: colors.g }, elevation(colors.shadow, 2)]}
+          >
+            <Text style={styles.resultPillText}>{mode === 'daily' && today === round.n ? "See today's result" : 'See result'}</Text>
+          </PressableScale>
+        </Animated.View>
       ) : null}
-      <Toast ref={toast} />
+      <Toast ref={toast} top={insets.top + headerH + 12} />
     </View>
   );
 }
@@ -223,17 +236,21 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: 'stretch' },
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  side: { flex: 1, flexDirection: 'row', gap: 2 },
-  icon: { padding: 8 },
-  title: { fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.6 },
-  num: { fontFamily: fonts.semibold, fontSize: 14, letterSpacing: 0 },
+  side: { flex: 1, flexDirection: 'row', gap: 0 },
+  icon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21 },
+  titleWrap: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  title: { fontFamily: fonts.display, fontSize: 27, letterSpacing: -0.6 },
+  numPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginTop: 3 },
+  num: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.2, fontVariant: ['tabular-nums'] },
   note: { paddingHorizontal: 16, paddingTop: 8, alignItems: 'center' },
   noteText: { fontFamily: fonts.body, fontSize: 13, textAlign: 'center' },
   play: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   hintRow: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  hint: { fontFamily: fonts.body, fontSize: 14, textAlign: 'center' },
-  hintBtn: { borderWidth: 1.5, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 16 },
+  hintCard: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14, maxWidth: 480 },
+  hint: { fontFamily: fonts.body, fontSize: 14, flexShrink: 1 },
+  hintBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 },
   hintBtnText: { fontFamily: fonts.semibold, fontSize: 14 },
-  resultPill: { position: 'absolute', alignSelf: 'center', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 20 },
-  resultPillText: { fontFamily: fonts.bold, color: '#fff', fontSize: 15 },
+  resultPillWrap: { position: 'absolute', alignSelf: 'center' },
+  resultPill: { borderRadius: 999, paddingVertical: 13, paddingHorizontal: 26 },
+  resultPillText: { fontFamily: fonts.bold, color: '#fff', fontSize: 16 },
 });

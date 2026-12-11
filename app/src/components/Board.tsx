@@ -14,7 +14,7 @@ type Props = {
   winRow: number | null;
 };
 
-export const FLIP_STAGGER = 260;
+export const FLIP_STAGGER = 280;
 
 export const Board = forwardRef<BoardHandle, Props>(function Board({ guesses, current, target, tile, revealRow, winRow }, ref) {
   const shakeX = useRef(new Animated.Value(0)).current;
@@ -22,12 +22,12 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ guesses, cu
     shake: () => {
       shakeX.setValue(0);
       Animated.sequence(
-        [-10, 9, -7, 6, -4, 2, 0].map((v) => Animated.timing(shakeX, { toValue: v, duration: 45, useNativeDriver: true })),
+        [-12, 10, -8, 6, -4, 2, 0].map((v) => Animated.timing(shakeX, { toValue: v, duration: 48, useNativeDriver: true })),
       ).start();
     },
   }));
 
-  const gap = Math.round(tile * 0.09);
+  const gap = Math.round(tile * 0.1);
   return (
     <View style={{ gap }} accessibilityRole="grid" accessibilityLabel="Guesses">
       {Array.from({ length: ROWS }, (_, r) => {
@@ -43,7 +43,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ guesses, cu
                 letter={word[c]}
                 mark={marks?.[c]}
                 revealDelay={revealRow === r ? c * FLIP_STAGGER : undefined}
-                bounceDelay={winRow === r ? LEN * FLIP_STAGGER + 250 + c * 110 : undefined}
+                bounceDelay={winRow === r ? c * 120 : undefined}
               />
             ))}
           </View>

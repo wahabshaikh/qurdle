@@ -1,14 +1,16 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useApp } from '../lib/store';
-import { fonts } from '../lib/theme';
+import { elevation, fonts } from '../lib/theme';
 
 export type ToastHandle = { show: (msg: string, ms?: number) => void };
 
-export const Toast = forwardRef<ToastHandle>(function Toast(_, ref) {
+/** A pill that drops in under the header and fades away. */
+export const Toast = forwardRef<ToastHandle, { top: number }>(function Toast({ top }, ref) {
   const { colors } = useApp();
   const [msg, setMsg] = useState('');
-  const opacity = useRef(new Animated.Value(0)).current;
+  const shown = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useImperativeHandle(ref, () => ({
@@ -16,21 +18,30 @@ export const Toast = forwardRef<ToastHandle>(function Toast(_, ref) {
       setMsg(m);
       AccessibilityInfo.announceForAccessibility(m);
       clearTimeout(timer.current);
-      Animated.timing(opacity, { toValue: 1, duration: 120, useNativeDriver: true }).start();
+      shown.set(0);
+      shown.set(withSpring(1, { damping: 15, stiffness: 260, mass: 0.7 }));
       timer.current = setTimeout(() => {
-        Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }).start();
+        shown.set(withTiming(0, { duration: 220, easing: Easing.in(Easing.quad) }));
       }, ms);
     },
   }));
 
+  const anim = useAnimatedStyle(() => ({
+    opacity: Math.min(1, shown.get() * 1.4),
+    transform: [{ translateY: (1 - shown.get()) * -14 }, { scale: 0.92 + shown.get() * 0.08 }],
+  }));
+
   return (
-    <Animated.View pointerEvents="none" style={[styles.wrap, { opacity }]}>
-      <Text testID="toast" style={[styles.text, { backgroundColor: colors.ink, color: colors.bg }]}>{msg}</Text>
+    <Animated.View pointerEvents="none" style={[styles.wrap, { top }, anim]}>
+      <View style={[styles.pill, { backgroundColor: colors.ink }, elevation(colors.shadow, 2)]}>
+        <Text testID="toast" style={[styles.text, { color: colors.bg }]}>{msg}</Text>
+      </View>
     </Animated.View>
   );
 });
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', top: 70, left: 0, right: 0, alignItems: 'center', zIndex: 10 },
-  text: { fontFamily: fonts.bold, fontSize: 15, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 8, overflow: 'hidden' },
+  wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 10 },
+  pill: { borderRadius: 999, paddingHorizontal: 18, paddingVertical: 11, maxWidth: 330 },
+  text: { fontFamily: fonts.bold, fontSize: 15, textAlign: 'center' },
 });

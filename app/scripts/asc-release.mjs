@@ -284,9 +284,12 @@ async function ageRating() {
   const decl = (await asc('GET', `/appInfos/${info.id}/ageRatingDeclaration`)).data;
   const advisory = STORE.advisory;
   const attributes = {};
+  log(`age rating questions: ${Object.entries(decl.attributes).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+  const skip = /override|kidsAgeBand|url|number|classification/i;
   for (const [k, v] of Object.entries(decl.attributes)) {
+    if (skip.test(k)) continue;
     if (k in advisory && advisory[k] !== null) attributes[k] = advisory[k];
-    else if (v === null && !/override|kidsAgeBand|url/i.test(k)) attributes[k] = /Themes|References|Humor|Nudity|Violence|Information|Simulated|Contests|Weapons|Topics/.test(k) ? 'NONE' : false;
+    else if (v === null) attributes[k] = /Themes|References|Humor|Nudity|Violence|Information|Simulated|Contests|Weapons/.test(k) ? 'NONE' : false;
   }
   for (let i = 0; i < 6; i++) {
     try {
@@ -296,6 +299,7 @@ async function ageRating() {
     } catch (e) {
       // Flip the type of any attribute Apple says is invalid, then retry.
       const bad = [...e.message.matchAll(/'([a-zA-Z]+)'/g)].map((m) => m[1]).filter((k) => k in attributes);
+      log(`Apple said: ${e.message}`);
       if (!bad.length) throw e;
       for (const k of bad) attributes[k] = attributes[k] === 'NONE' ? false : 'NONE';
       log(`retrying age rating with ${bad.join(', ')} changed`);
