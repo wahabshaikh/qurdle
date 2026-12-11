@@ -101,7 +101,7 @@ export function LinkRow({ title, onPress, last }: { title: string; onPress: () =
 
 /** Segmented picker (System / Light / Dark, reminder times). */
 export function Segmented<T>({ options, value, onChange, testIDPrefix }: { options: [T, string][]; value: T; onChange: (v: T) => void; testIDPrefix?: string }) {
-  const { colors } = useApp();
+  const { colors, dark } = useApp();
   return (
     <View style={[styles.seg, { backgroundColor: colors.chip }]}>
       {options.map(([v, label]) => {
@@ -113,7 +113,7 @@ export function Segmented<T>({ options, value, onChange, testIDPrefix }: { optio
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => { haptic.tap(); onChange(v); }}
-            style={[styles.segItem, on && { backgroundColor: colors.surface, shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 }]}
+            style={[styles.segItem, on && { backgroundColor: dark ? colors.key : colors.surface, shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 }]}
           >
             <Text style={[styles.segText, { color: on ? colors.ink : colors.inkSoft }]} numberOfLines={1}>{label}</Text>
           </Pressable>
