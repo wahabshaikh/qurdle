@@ -126,8 +126,9 @@ async function screenshots(version) {
   }
   const existing = (await asc('GET', `/appScreenshotSets/${set.id}/appScreenshots?limit=20`)).data;
   const done = existing.filter((s) => s.attributes.assetDeliveryState?.state === 'COMPLETE');
+  const md5 = (f) => createHash('md5').update(readFileSync(join(SHOTS_DIR, f))).digest('hex');
   if (existing.length === files.length && done.length === files.length &&
-      files.every((f, i) => existing[i]?.attributes.fileName === f)) {
+      files.every((f, i) => existing[i]?.attributes.fileName === f && existing[i]?.attributes.sourceFileChecksum === md5(f))) {
     log(`${files.length} screenshots already uploaded`);
     return;
   }
