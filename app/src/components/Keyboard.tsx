@@ -26,7 +26,7 @@ export const Keyboard = memo(function Keyboard({ states, onKey, width, keyHeight
         accessibilityRole="button"
         accessibilityLabel={`${l}, ${t}${st === 'g' ? ', correct' : st === 'y' ? ', in the root' : st === 'x' ? ', not in the root' : ''}`}
         onPress={() => onKey(l)}
-        style={({ pressed }) => [styles.key, { width: keyW, height: keyHeight, backgroundColor: st === 'x' ? colors.keyX : bg, opacity: pressed ? 0.7 : 1 }]}
+        style={({ pressed }) => [styles.key, { width: keyW, height: keyHeight, backgroundColor: st === 'x' ? colors.keyX : bg, transform: [{ scale: pressed ? 0.95 : 1 }] }]}
       >
         <Text style={[styles.l, { color: st === 'x' ? colors.inkSoft : fg, fontSize: Math.min(22, keyW * 0.68), marginTop: settings.translit ? -14 : 0 }]}>{l}</Text>
         {settings.translit ? (
@@ -46,7 +46,7 @@ export const Keyboard = memo(function Keyboard({ states, onKey, width, keyHeight
               accessibilityRole="button"
               accessibilityLabel="Enter"
               onPress={() => onKey('enter')}
-              style={({ pressed }) => [styles.key, { width: wideW, height: keyHeight, backgroundColor: colors.key, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [styles.key, { width: wideW, height: keyHeight, backgroundColor: colors.key, transform: [{ scale: pressed ? 0.95 : 1 }] }]}
             >
               <Text style={[styles.wide, { color: colors.ink }]}>Enter</Text>
             </Pressable>
@@ -59,7 +59,7 @@ export const Keyboard = memo(function Keyboard({ states, onKey, width, keyHeight
               accessibilityLabel="Delete"
               onPress={() => onKey('back')}
               onLongPress={() => onKey('clear')}
-              style={({ pressed }) => [styles.key, { width: wideW, height: keyHeight, backgroundColor: colors.key, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [styles.key, { width: wideW, height: keyHeight, backgroundColor: colors.key, transform: [{ scale: pressed ? 0.95 : 1 }] }]}
             >
               <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinejoin="round">
                 <Path d="M21 12l-6-7H3v14h12z" />
