@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as StoreReview from 'expo-store-review';
 import { Board, FLIP_STAGGER, type BoardHandle } from '../components/Board';
+import { FLIP_MS } from '../components/Tile';
 import { Keyboard } from '../components/Keyboard';
 import { Toast, type ToastHandle } from '../components/Toast';
 import { CalendarIcon, GearIcon, HelpIcon, StatsIcon } from '../components/Icons';
@@ -31,6 +32,7 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
   const [revealRow, setRevealRow] = useState<number | null>(null);
   const [winRow, setWinRow] = useState<number | null>(null);
   const [keysShown, setKeysShown] = useState(round.guesses);
+  const [playSize, setPlaySize] = useState({ width: 0, height: 0 });
   const busy = useRef(false);
   const board = useRef<BoardHandle>(null);
   const toast = useRef<ToastHandle>(null);
@@ -55,9 +57,11 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
 
   const finish = useCallback((r: Round) => {
     const row = r.guesses.length - 1;
-    const revealMs = LEN * FLIP_STAGGER + 460;
+    // Website waits until the last tile has flipped, then paints keys and celebrates.
+    const revealMs = (LEN - 1) * FLIP_STAGGER + FLIP_MS + 40;
     setTimeout(() => {
       busy.current = false;
+      setRevealRow(null);
       setKeysShown(r.guesses);
       if (!r.done) return;
       if (r.won) {
@@ -67,7 +71,7 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
         haptic.lose();
       }
       toast.current?.show(r.won ? WIN_WORDS[row] : answer.r.split('').join(' '), 1800);
-      setTimeout(() => router.push({ pathname: '/result', params: { id: r.id } }), 1700);
+      setTimeout(() => router.push({ pathname: '/result', params: { id: r.id } }), 1500);
       // Ask for an App Store rating once, after a few daily wins.
       if (r.won && r.mode === 'daily' && !data.reviewAsked && data.stats.wins + 1 >= 3) {
         setTimeout(async () => {
@@ -151,8 +155,10 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
   const keyboardH = keyH * 3 + 14;
   const headerH = 54;
   const hintH = 44;
-  const avail = height - insets.top - insets.bottom - headerH - keyboardH - hintH - (mode === 'daily' ? 0 : 34) - 36;
-  const tile = Math.floor(Math.max(36, Math.min(70, (avail - 5 * 6) / 6, (contentW - 40) / 3.6)));
+  const noteH = mode === 'daily' ? 0 : 48;
+  const avail = (playSize.height || height - insets.top - insets.bottom - headerH - keyboardH - hintH - noteH - 36);
+  const boardW = playSize.width || contentW;
+  const tile = Math.floor(Math.max(36, Math.min(70, (avail - 5 * 6) / 6, (boardW - 40) / 3.6)));
 
   const states = useMemo(() => keyStates(keysShown, target), [keysShown, target]);
   const label = mode === 'practice' ? 'practice' : `#${round.n}`;
@@ -179,7 +185,7 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
       </View>
 
       {mode !== 'daily' ? (
-        <Pressable onPress={() => router.replace('/')} style={styles.note} accessibilityRole="link">
+        <Pressable onPress={() => router.replace('/')} style={[styles.note, { minHeight: noteH }]} accessibilityRole="link">
           <Text style={[styles.noteText, { color: colors.inkSoft }]}>
             {mode === 'practice' ? 'Practice round' : `Archive puzzle #${round.n}`}, won't count toward your streak.{' '}
             <Text style={{ color: colors.ink, textDecorationLine: 'underline' }}>Back to today</Text>
@@ -187,7 +193,13 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
         </Pressable>
       ) : null}
 
-      <View style={styles.play}>
+      <View
+        style={styles.play}
+        onLayout={(e) => {
+          const { width: w, height: h } = e.nativeEvent.layout;
+          setPlaySize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+        }}
+      >
         <Board ref={board} guesses={round.guesses} current={current} target={target} tile={tile} revealRow={revealRow} winRow={winRow} />
       </View>
 
@@ -203,10 +215,10 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
         ) : null}
       </View>
 
-      <View style={{ alignItems: 'center' }}>
+      <View style={{ alignItems: 'center', flexShrink: 0 }}>
         <Keyboard states={states} onKey={press} width={contentW} keyHeight={keyH} />
       </View>
-      {round.done ? (
+      {round.done && revealRow === null ? (
         <Pressable
           testID="see-result"
           onPress={() => router.push({ pathname: '/result', params: { id: round.id } })}
@@ -215,22 +227,22 @@ function Game({ mode, n }: { mode: Mode; n?: number }) {
           <Text style={styles.resultPillText}>{mode === 'daily' && today === round.n ? "See today's result" : 'See result'}</Text>
         </Pressable>
       ) : null}
-      <Toast ref={toast} />
+      <Toast ref={toast} offset={noteH} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, alignItems: 'stretch' },
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, width: '100%', maxWidth: 560, alignSelf: 'center', flexShrink: 0 },
   side: { flex: 1, flexDirection: 'row', gap: 2 },
   icon: { padding: 8 },
   title: { fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.6 },
   num: { fontFamily: fonts.semibold, fontSize: 14, letterSpacing: 0 },
-  note: { paddingHorizontal: 16, paddingTop: 8, alignItems: 'center' },
+  note: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   noteText: { fontFamily: fonts.body, fontSize: 13, textAlign: 'center' },
   play: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  hintRow: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  hintRow: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, flexShrink: 0 },
   hint: { fontFamily: fonts.body, fontSize: 14, textAlign: 'center' },
   hintBtn: { borderWidth: 1.5, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 16 },
   hintBtnText: { fontFamily: fonts.semibold, fontSize: 14 },

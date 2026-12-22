@@ -14,15 +14,21 @@ type Props = {
   winRow: number | null;
 };
 
-export const FLIP_STAGGER = 260;
+/** Matches the website: each tile starts 180ms after the previous, right to left. */
+export const FLIP_STAGGER = 180;
+export const BOUNCE_STAGGER = 100;
 
 export const Board = forwardRef<BoardHandle, Props>(function Board({ guesses, current, target, tile, revealRow, winRow }, ref) {
   const shakeX = useRef(new Animated.Value(0)).current;
   useImperativeHandle(ref, () => ({
     shake: () => {
+      shakeX.stopAnimation();
       shakeX.setValue(0);
+      // Website shake: 0.45s, ±6px.
       Animated.sequence(
-        [-10, 9, -7, 6, -4, 2, 0].map((v) => Animated.timing(shakeX, { toValue: v, duration: 45, useNativeDriver: true })),
+        [-6, 6, -6, 6, 0].map((v) =>
+          Animated.timing(shakeX, { toValue: v, duration: 90, useNativeDriver: true }),
+        ),
       ).start();
     },
   }));
@@ -33,24 +39,27 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ guesses, cu
       {Array.from({ length: ROWS }, (_, r) => {
         const word = r < guesses.length ? [...guesses[r]] : r === guesses.length ? current : [];
         const marks = r < guesses.length ? score(word, target) : null;
-        const row = (
-          // Arabic reads right to left: the first letter sits on the right.
-          <View key={r} style={[styles.row, { gap }]}>
-            {Array.from({ length: LEN }, (_, c) => (
-              <Tile
-                key={c}
-                size={tile}
-                letter={word[c]}
-                mark={marks?.[c]}
-                revealDelay={revealRow === r ? c * FLIP_STAGGER : undefined}
-                bounceDelay={winRow === r ? LEN * FLIP_STAGGER + 250 + c * 110 : undefined}
-              />
-            ))}
-          </View>
+        // Arabic reads right to left: the first letter sits on the right.
+        // Keep a stable wrapper so submitting a guess does not remount the row mid-flip.
+        return (
+          <Animated.View
+            key={r}
+            style={r === guesses.length ? { transform: [{ translateX: shakeX }] } : undefined}
+          >
+            <View style={[styles.row, { gap }]}>
+              {Array.from({ length: LEN }, (_, c) => (
+                <Tile
+                  key={c}
+                  size={tile}
+                  letter={word[c]}
+                  mark={marks?.[c]}
+                  revealDelay={revealRow === r ? c * FLIP_STAGGER : undefined}
+                  bounceDelay={winRow === r ? c * BOUNCE_STAGGER : undefined}
+                />
+              ))}
+            </View>
+          </Animated.View>
         );
-        return r === guesses.length ? (
-          <Animated.View key={r} style={{ transform: [{ translateX: shakeX }] }}>{row}</Animated.View>
-        ) : row;
       })}
     </View>
   );
