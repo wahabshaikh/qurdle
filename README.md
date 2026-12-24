@@ -43,7 +43,7 @@ npx wrangler dev      # serves dist/ and the /api proxy at http://localhost:8787
 
 ### Analytics
 
-Qurdle uses [DataFast](https://datafa.st) through the `wahabshaikh.com` website, which [tracks every subdomain](https://datafa.st/docs/subdomain-tracking) with one script (`data-domain="wahabshaikh.com"`). Google Tag Manager (which carries the GA4 tag) is configured with `VITE_GTM_ID` in `.env`; the tags are left out of the build when it is empty. Every event below is pushed to the GTM `dataLayer` (`{ event: name, ...params }`) and sent to DataFast (`window.datafast()`): `level_start`, `level_end`, `share`, `hint_used`, `play_audio`, `invalid_guess`, `view_archive`, `view_help`, `setting_change`, `tutorial_begin`. Forks should remove or replace the DataFast script tag in `site/index.html`.
+Qurdle uses [DataFast](https://datafa.st) through the `wahabshaikh.com` website, which [tracks every subdomain](https://datafa.st/docs/subdomain-tracking) with one script (`data-domain="wahabshaikh.com"`). Google Tag Manager (which carries the GA4 tag) is configured with `VITE_GTM_ID` in `.env`; the tags are left out of the build when it is empty. Every event below is pushed to the GTM `dataLayer` (`{ event: name, ...params }`) and sent to DataFast (`window.datafast()`): `level_start`, `level_end`, `share`, `hint_used`, `play_audio`, `invalid_guess`, `view_archive`, `view_help`, `setting_change`, `tutorial_begin`. [Hoot](https://hootstats.com) also counts page views, without cookies, under the same `wahabshaikh.com` site; it does not get the events above. Forks should remove or replace the DataFast script tag in `site/index.html`, and the Hoot tag there, in `site/404.html` and in `site/public/privacy.html`.
 
 ## Deployment
 
