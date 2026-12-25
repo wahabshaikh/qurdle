@@ -1,4 +1,5 @@
-// Qurdle worker: serves the static game from ./dist and a cached proxy to the Quran.com content API.
+// Qurdle worker: serves the static game from ./dist and a cached proxy to the Quran.com content API,
+// and tells Hoot (hootstats.com) when a crawler reads a page.
 const QURAN_API = 'https://api.quran.com/api/v4';
 const ONE_DAY = 60 * 60 * 24;
 
@@ -23,6 +24,23 @@ async function quranProxy(url, ctx) {
   return res;
 }
 
+// AI crawlers don't run scripts, so only the server can see them. Nothing waits for Hoot, and a failure changes nothing.
+// Without the HOOT_API_KEY secret (local runs, forks) nothing is sent.
+const CRAWLERS = /bot|crawl|spider|-user|-external|GoogleOther|Deep-Research|anthropic|cohere|Claude-Web/i;
+const FILES = /\.(css|js|map|png|jpe?g|gif|svg|webp|avif|ico|woff2?|webmanifest)$/i;
+
+function reportCrawler(request, url, status, env, ctx) {
+  const agent = request.headers.get('user-agent') ?? '';
+  if (!env.HOOT_API_KEY || !CRAWLERS.test(agent) || url.pathname.startsWith('/api/') || FILES.test(url.pathname)) return;
+  ctx.waitUntil(
+    fetch('https://hootstats.com/api/batch', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.HOOT_API_KEY}` },
+      body: JSON.stringify({ site: 'qurdle.wahabshaikh.com', events: [{ url: url.href, user_agent: agent, status }] }),
+    }).catch(() => {}),
+  );
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -30,6 +48,8 @@ export default {
       if (request.method !== 'GET') return json({ error: 'method' }, 405);
       return quranProxy(url, ctx);
     }
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    reportCrawler(request, url, response.status, env, ctx);
+    return response;
   },
 };
